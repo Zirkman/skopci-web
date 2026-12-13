@@ -5,6 +5,7 @@
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { snapshotBelowFold, measureMotion } from './meraj-pohyb.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const [, , rawUrl, rawOut] = process.argv;
@@ -107,9 +108,18 @@ async function scrollThrough(page) {
     // the first screen then shows the middle of the hero, with the header over the heading.
     document.documentElement.style.scrollBehavior = 'auto';
     document.body.style.scrollBehavior = 'auto';
+    // While each screen is in view, note how the marked elements below the first screen look:
+    // a page that hides them again when they leave the view would otherwise hide the reveal.
+    window.__skopciSeen = window.__skopciSeen || {};
     for (let y = 0; y < document.body.scrollHeight; y += window.innerHeight) {
       window.scrollTo({ top: y, behavior: 'instant' });
-      await wait(250);
+      await wait(450);
+      for (const el of document.querySelectorAll('[data-skopci-m]')) {
+        const r = el.getBoundingClientRect();
+        if (r.top < 0 || r.top > window.innerHeight - 40) continue;
+        const s = getComputedStyle(el);
+        window.__skopciSeen[el.getAttribute('data-skopci-m')] = { opacity: s.opacity, transform: s.transform, clip: s.clipPath };
+      }
     }
     window.scrollTo({ top: 0, behavior: 'instant' });
     await wait(600);
@@ -133,8 +143,9 @@ async function open(browser, width, height, mobile) {
   await page.waitForTimeout(1500);
   const closed = await closeOverlays(page);
   await page.waitForTimeout(800);
+  const belowFold = mobile ? [] : await snapshotBelowFold(page);
   await scrollThrough(page);
-  return { page, context, closed };
+  return { page, context, closed, belowFold };
 }
 
 // Geometry of the page's coloured blocks (sections and tiles): the style extractor measures the
@@ -309,6 +320,9 @@ try {
   if (!tokens) fail('The style extractor returned nothing (the site may block scripts).', 6);
 
   const layout1440 = await measureLayout(desktop.page, '1440');
+  const motion = await measureMotion(desktop.page, desktop.belowFold);
+  await desktop.page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  await desktop.page.waitForTimeout(500);
 
   const header = [
     `URL: ${url.href}`,
@@ -327,7 +341,7 @@ try {
   const layoutMobile = formatLayout('390', layout390, await measureVisuals(mobile.page, layout390, shot390));
   await mobile.context.close();
 
-  writeFileSync(join(outDir, 'tokens.txt'), `${header}${tokens}\n\n${layoutDesktop}\n\n${layoutMobile}\n`);
+  writeFileSync(join(outDir, 'tokens.txt'), `${header}${tokens}\n\n${layoutDesktop}\n\n${layoutMobile}\n\n${motion}\n`);
 
   console.log(`OK ${outDir}`);
   console.log('Files: tokens.txt, snimka-1440-vrch.png, snimka-1440-cela.png, snimka-390-cela.png');
