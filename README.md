@@ -39,12 +39,12 @@ Po inštalácii začni v nástroji novú konverzáciu, aby skill načítal.
 
 ## Použitie
 
-Otvor priečinok svojho projektu. Každú správu začni vetou „Použi skill skopci-web.“: inak si agent môže skill nevybrať a postaví stránku len podľa toho, čo o webe vie z pamäti.
+Otvor priečinok svojho projektu a napíš agentovi po svojom, čo chceš. Agent si skill vyberie sám. Keby ho predsa nevybral a začal stavať len podľa toho, čo o webe vie z pamäti, napíš mu: „Použi skill skopci-web.“
 
 **1. Raz: sprav si `design.md` z webu, ktorý sa ti páči.**
 
 ```text
-Použi skill skopci-web. Sprav design.md z webu https://www.apple.com.
+skopči web https://www.apple.com
 ```
 
 Agent web zmeria, prezrie si snímky a v priečinku projektu vytvorí `design.md`: farby, písma, veľkosti, vzory sekcií a dlaždíc, pohyb a čo z webu nekopírovať. Pri každej hodnote vidno, či je nameraná, vyčítaná zo snímky alebo odhadnutá. Namerané podklady uloží do priečinka `skopci/`, ten potom môžeš zmazať.
@@ -52,7 +52,7 @@ Agent web zmeria, prezrie si snímky a v priečinku projektu vytvorí `design.md
 **2. Zakaždým, keď chceš stránku v tomto dizajne:**
 
 ```text
-Použi skill skopci-web. Postav landing page pre moju kaviareň Pod Lipou podľa design.md. Otvorené máme denne 8 až 18, adresa Hlavná 1, Trnava. Ceny ani recenzie nevymýšľaj.
+Postav landing page pre moju kaviareň Pod Lipou podľa design.md. Otvorené máme denne 8 až 18, adresa Hlavná 1, Trnava. Ceny ani recenzie nevymýšľaj.
 ```
 
 Agent stavia len podľa `design.md`. Obsah stránky (názvy, ceny, termíny, recenzie) daj agentovi ty. Čo nedostane, nechá v hranatých zátvorkách, napríklad `[cena]`.
@@ -62,7 +62,7 @@ Agent stavia len podľa `design.md`. Obsah stránky (názvy, ceny, termíny, rec
 **3. Keď už máš vlastný web a chceš z iného webu len jednu časť:**
 
 ```text
-Použi skill skopci-web. Pridaj do môjho webu pohyb tlačidiel a kartičiek ako má https://stripe.com. Farby a písmo nechaj moje.
+Pridaj do môjho webu pohyb tlačidiel a kartičiek ako má https://stripe.com. Farby a písmo nechaj moje.
 ```
 
 Agent zmeria cudzí web do samostatného súboru (napríklad `design-stripe.com.md`), tvoj `design.md` neprepíše. Prevezme správanie (ako rýchlo a akým spôsobom sa veci hýbu), nie cudzie farby: tlačidlo stmavne tvojou farbou. Tvoj web zmeria pred zmenou a po nej a overí, že farby, písmo a rozloženie ostali rovnaké. Nový pohyb dopíše do tvojho `design.md`.
