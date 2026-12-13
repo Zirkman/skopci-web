@@ -1,0 +1,8 @@
+{
+  "name": "skopci-web",
+  "private": true,
+  "type": "module",
+  "description": "Measures a website's style and takes full-page screenshots for the skopci-web skill.",
+  "engines": { "node": ">=18" },
+  "dependencies": { "playwright-core": "^1.66.0" }
+}
