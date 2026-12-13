@@ -103,11 +103,15 @@ async function closeOverlays(page) {
 async function scrollThrough(page) {
   await page.evaluate(async () => {
     const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    // A page with scroll-behavior: smooth is still gliding back up when the screenshot is taken:
+    // the first screen then shows the middle of the hero, with the header over the heading.
+    document.documentElement.style.scrollBehavior = 'auto';
+    document.body.style.scrollBehavior = 'auto';
     for (let y = 0; y < document.body.scrollHeight; y += window.innerHeight) {
-      window.scrollTo(0, y);
+      window.scrollTo({ top: y, behavior: 'instant' });
       await wait(250);
     }
-    window.scrollTo(0, 0);
+    window.scrollTo({ top: 0, behavior: 'instant' });
     await wait(600);
   });
 }
