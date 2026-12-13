@@ -163,12 +163,33 @@ async function measureLayout(page, label) {
       // The same box painted by a parent and its child counts once (the outer one); 3px tolerance.
       if (blocks.some((b) => b.box.every((v, i) => Math.abs(v - box[i]) <= 3))) continue;
       const h = el.querySelector('h1, h2, h3');
+      const clipY = (q) => Math.max(q.top, r.top) < Math.min(q.bottom, r.bottom);
+      const rows = [];
+      for (const t of el.querySelectorAll('h1, h2, h3, h4, p, a, button')) {
+        const tr = t.getBoundingClientRect();
+        if (!tr.width || !tr.height || !(t.textContent || '').trim() || getComputedStyle(t).visibility === 'hidden') continue;
+        // A link wrapping the whole tile is not a line of text: counting it hides the picture.
+        if (!clipY(tr) || tr.height > Math.min(200, r.height * 0.4)) continue;
+        rows.push([Math.round(Math.max(tr.top, r.top) - r.top), Math.round(Math.min(tr.bottom, r.bottom) - r.top)]);
+      }
+      // Text rows merged where less than 40px apart; the first group is the block's copy
+      // (heading, line, buttons), later groups are captions inside the picture area.
+      rows.sort((a, c) => a[0] - c[0]);
+      const groups = [];
+      for (const row of rows) {
+        const last = groups[groups.length - 1];
+        if (last && row[0] - last[1] < 40) last[1] = Math.max(last[1], row[1]);
+        else groups.push([...row]);
+      }
       blocks.push({
         box,
         radius: s.borderRadius,
         bg: bg || 'image',
         headingTop: h ? Math.round(h.getBoundingClientRect().top - r.top) : null,
         heading: h ? h.textContent.trim().replace(/\s+/g, ' ').slice(0, 30) : '',
+        bgRgb: bg,
+        text: groups[0] || null,
+        textRows: groups,
       });
     }
     // Drop the page-wide wrappers (as wide as the page and covering most of it): they say nothing.
@@ -177,11 +198,6 @@ async function measureLayout(page, label) {
       .filter((b) => !(b.box[2] >= vw - 1 && b.box[3] > docH * 0.6))
       .sort((a, b) => a.box[1] - b.box[1] || a.box[0] - b.box[0])
       .slice(0, 30);
-    const lines = list.map((b) => {
-      const [x, y, w, hgt] = b.box;
-      const head = b.headingTop === null ? '' : ` heading-top=${b.headingTop}px "${b.heading}"`;
-      return `  y=${y} x=${x} w=${w} h=${hgt} right-margin=${vw - x - w} radius=${b.radius} bg=${b.bg}${head}`;
-    });
     // Blocks that share a row: their side margins and the gap between them.
     const gaps = new Set();
     const margins = new Set();
@@ -202,12 +218,81 @@ async function measureLayout(page, label) {
     }
     const radii = [...new Set(list.map((b) => b.radius))];
     const fmt = (set) => (set.size ? [...set].sort((p, q) => p - q).map((v) => `${v}px`).join(', ') : 'none');
-    return [
-      `LAYOUT-${label} (blocks with a background, top to bottom, CSS px, page width ${vw}):`,
-      ...(lines.length ? lines : ['  none found']),
-      `LAYOUT-${label}-SUMMARY: corner radius ${radii.join(', ') || 'none'}; gap between side-by-side blocks ${fmt(gaps)}; their outer margin ${fmt(margins)}; vertical gap between blocks ${fmt(vgaps)}`,
-    ].join('\n');
+    return {
+      vw,
+      list,
+      summary: `corner radius ${radii.join(', ') || 'none'}; gap between side-by-side blocks ${fmt(gaps)}; their outer margin ${fmt(margins)}; vertical gap between blocks ${fmt(vgaps)}`,
+    };
   }, label);
+}
+
+// Where a block's picture really is. The DOM cannot say: apple.com paints each tile's photo as a
+// background image covering the whole tile, transparent around the product. So the full-page
+// screenshot is read instead: pixels that differ from the block's background, outside its text rows.
+async function measureVisuals(page, layout, shot) {
+  return page.evaluate(
+    async ({ list, data }) => {
+      const img = new Image();
+      img.src = `data:image/png;base64,${data}`;
+      await img.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = img.naturalWidth;
+      canvas.height = img.naturalHeight;
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(img, 0, 0);
+      return list.map((b) => {
+        const [x, y, w, h] = b.box;
+        if (y + h > canvas.height || x < 0 || w < 4 || h < 4) return null;
+        const px = ctx.getImageData(x, y, w, h).data;
+        // Background: the block's own colour, else the most common colour of a pixel sample.
+        let base = b.bgRgb && [1, 3, 5].map((i) => parseInt(b.bgRgb.slice(i, i + 2), 16));
+        if (!base) {
+          const count = new Map();
+          for (let i = 0; i < px.length; i += 4 * 97) {
+            const k = `${px[i] >> 3},${px[i + 1] >> 3},${px[i + 2] >> 3}`;
+            count.set(k, (count.get(k) || 0) + 1);
+          }
+          const top = [...count.entries()].sort((a, c) => c[1] - a[1])[0][0].split(',');
+          base = top.map((v) => (+v << 3) + 4);
+        }
+        const rows = b.textRows || [];
+        let n = 0;
+        let minX = w, minY = h, maxX = -1, maxY = -1;
+        for (let yy = 0; yy < h; yy += 2) {
+          if (rows.some(([a, c]) => yy >= a - 8 && yy <= c + 8)) continue;
+          for (let xx = 0; xx < w; xx += 2) {
+            const i = (yy * w + xx) * 4;
+            if (Math.abs(px[i] - base[0]) + Math.abs(px[i + 1] - base[1]) + Math.abs(px[i + 2] - base[2]) < 48) continue;
+            n++;
+            if (xx < minX) minX = xx;
+            if (xx > maxX) maxX = xx;
+            if (yy < minY) minY = yy;
+            if (yy > maxY) maxY = yy;
+          }
+        }
+        const share = Math.round((n * 4 * 100) / (w * h));
+        if (share < 3) return 'picture none (block is plain colour and text)';
+        const pw = maxX - minX;
+        const ph = maxY - minY;
+        return `picture box x+${minX}..${maxX} y+${minY}..${maxY} (${Math.round((pw * 100) / w)}% of width, ${Math.round((ph * 100) / h)}% of height, ${h - maxY}px above the bottom), painted pixels ${share}%`;
+      });
+    },
+    { list: layout.list, data: shot.toString('base64') },
+  );
+}
+
+function formatLayout(label, layout, visuals) {
+  const lines = layout.list.map((b, i) => {
+    const [x, y, w, hgt] = b.box;
+    const head = b.headingTop === null ? '' : ` heading-top=${b.headingTop}px "${b.heading}"`;
+    const text = b.text ? `text y+${b.text[0]} to y+${b.text[1]}` : 'text none';
+    return `  y=${y} x=${x} w=${w} h=${hgt} right-margin=${layout.vw - x - w} radius=${b.radius} bg=${b.bg}${head} | ${text} | ${visuals[i] || 'picture not measured'}`;
+  });
+  return [
+    `LAYOUT-${label} (blocks with a background, top to bottom, CSS px, page width ${layout.vw}):`,
+    ...(lines.length ? lines : ['  none found']),
+    `LAYOUT-${label}-SUMMARY: ${layout.summary}`,
+  ].join('\n');
 }
 
 mkdirSync(outDir, { recursive: true });
@@ -219,7 +304,7 @@ try {
   const tokens = await desktop.page.evaluate(() => window.__styleTokens || '');
   if (!tokens) fail('The style extractor returned nothing (the site may block scripts).', 6);
 
-  const layoutDesktop = await measureLayout(desktop.page, '1440');
+  const layout1440 = await measureLayout(desktop.page, '1440');
 
   const header = [
     `URL: ${url.href}`,
@@ -228,12 +313,14 @@ try {
     '',
   ].join('\n');
   await desktop.page.screenshot({ path: join(outDir, 'snimka-1440-vrch.png') });
-  await desktop.page.screenshot({ path: join(outDir, 'snimka-1440-cela.png'), fullPage: true });
+  const shot1440 = await desktop.page.screenshot({ path: join(outDir, 'snimka-1440-cela.png'), fullPage: true });
+  const layoutDesktop = formatLayout('1440', layout1440, await measureVisuals(desktop.page, layout1440, shot1440));
   await desktop.context.close();
 
   const mobile = await open(browser, 390, 844, true);
-  const layoutMobile = await measureLayout(mobile.page, '390');
-  await mobile.page.screenshot({ path: join(outDir, 'snimka-390-cela.png'), fullPage: true });
+  const layout390 = await measureLayout(mobile.page, '390');
+  const shot390 = await mobile.page.screenshot({ path: join(outDir, 'snimka-390-cela.png'), fullPage: true });
+  const layoutMobile = formatLayout('390', layout390, await measureVisuals(mobile.page, layout390, shot390));
   await mobile.context.close();
 
   writeFileSync(join(outDir, 'tokens.txt'), `${header}${tokens}\n\n${layoutDesktop}\n\n${layoutMobile}\n`);
