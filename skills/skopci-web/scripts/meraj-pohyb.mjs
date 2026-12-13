@@ -132,7 +132,8 @@ export async function measureMotion(page, before) {
     return pick.map((p, i) => ({ i, role: p.role, what: p.what }));
   });
 
-  const props = ['color', 'backgroundColor', 'borderColor', 'opacity', 'transform', 'boxShadow', 'textDecorationLine', 'scale', 'filter'];
+  // translate, rotate and scale are separate CSS properties: a move written as `translate:` never shows in `transform`.
+  const props = ['color', 'backgroundColor', 'borderColor', 'opacity', 'transform', 'translate', 'rotate', 'scale', 'boxShadow', 'textDecorationLine', 'filter'];
   const hover = [];
   for (const t of targets) {
     const sel = `[data-skopci-h="${t.i}"]`;
@@ -152,8 +153,8 @@ export async function measureMotion(page, before) {
           const cs = getComputedStyle(c);
           inside[i] = {
             what: window.__skopciDescribe(c),
-            state: ['transform', 'opacity', 'clipPath', 'color', 'backgroundColor', 'boxShadow', 'filter', 'borderColor'].map((p) => cs[p]).join(' | '),
-            props: { transform: cs.transform, opacity: cs.opacity, clipPath: cs.clipPath, color: cs.color, backgroundColor: cs.backgroundColor, boxShadow: cs.boxShadow, filter: cs.filter, borderColor: cs.borderColor },
+            state: ['transform', 'translate', 'rotate', 'scale', 'opacity', 'clipPath', 'color', 'backgroundColor', 'boxShadow', 'filter', 'borderColor'].map((p) => cs[p]).join(' | '),
+            props: { transform: cs.transform, translate: cs.translate, rotate: cs.rotate, scale: cs.scale, opacity: cs.opacity, clipPath: cs.clipPath, color: cs.color, backgroundColor: cs.backgroundColor, boxShadow: cs.boxShadow, filter: cs.filter, borderColor: cs.borderColor },
             how: cs.transitionDuration !== '0s' ? `${cs.transitionDuration} ${cs.transitionTimingFunction}` : cs.animationName !== 'none' ? `animation ${cs.animationName} ${cs.animationDuration}` : '0s',
           };
         });
