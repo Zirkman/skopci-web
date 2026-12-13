@@ -2,7 +2,7 @@
 
 Skill pre AI agenta, ktorý z webu, čo sa ti páči, spraví súbor `design.md` a podľa neho potom stavia tvoje stránky. Agent web zmeria (písma, farby, veľkosti nadpisov, tlačidlá, rozmery a zaoblenie sekcií a dlaždíc, medzery medzi nimi, kde sú obrázky, pohyb pod myšou a pri posúvaní), odfotí celú stránku a všetko zapíše do jedného súboru. Ten si necháš v projekte a odkazuješ naň zakaždým, keď chceš stránku v tomto dizajne. Logo, písma, obrázky ani texty pôvodného webu nekopíruje.
 
-Funguje v nástrojoch **Claude Code**, **OpenAI Codex** a **Google Antigravity**.
+Funguje v nástrojoch **Claude Code**, **OpenAI Codex** a **Google Antigravity**. Vie aj prevziať z cudzieho webu len jednu časť, napríklad pohyb tlačidiel a kartičiek, do tvojho existujúceho webu a zvyšok dizajnu nechať.
 
 ## Čo potrebuješ
 
@@ -59,7 +59,17 @@ Agent stavia len podľa `design.md`. Obsah stránky (názvy, ceny, termíny, rec
 
 `design.md` je obyčajný textový súbor. Môžeš ho otvoriť, prečítať a upraviť, napríklad vymeniť farbu tlačidla za svoju.
 
+**3. Keď už máš vlastný web a chceš z iného webu len jednu časť:**
+
+```text
+Použi skill skopci-web. Pridaj do môjho webu pohyb tlačidiel a kartičiek ako má https://stripe.com. Farby a písmo nechaj moje.
+```
+
+Agent zmeria cudzí web do samostatného súboru (napríklad `design-stripe.com.md`), tvoj `design.md` neprepíše. Prevezme správanie (ako rýchlo a akým spôsobom sa veci hýbu), nie cudzie farby: tlačidlo stmavne tvojou farbou. Tvoj web zmeria pred zmenou a po nej a overí, že farby, písmo a rozloženie ostali rovnaké. Nový pohyb dopíše do tvojho `design.md`.
+
 ## Čo skill nevie
+
+- V **OpenAI Codex** sa pri meraní webu agent opýta, či smie spustiť príkaz mimo svojho ochranného prostredia (sandboxu), lebo v ňom sa Chrome nespustí. Povoľ to. Inštaláciu v Codexe sme overili, celé meranie so schválením zatiaľ nie.
 
 - Meria jednu stránku na jednej šírke obrazovky. Iné stránky toho istého webu môžu vyzerať inak.
 - Pohyb zmeria na počítači, nie na mobile: čo robia tlačidlá a dlaždice pod myšou, čo sa objaví pri posúvaní a čo beží samo. Videá webu nepoužije, na ich miesto agent rozhýbe vlastnú kresbu.
