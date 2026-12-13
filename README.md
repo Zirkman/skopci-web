@@ -1,6 +1,6 @@
 # skopci-web
 
-Skill pre AI agenta, ktorý postaví stránku v štýle iného webu. Agent web zmeria (písma, farby, veľkosti nadpisov, tlačidlá, rozmery a zaoblenie sekcií a dlaždíc, medzery medzi nimi, pohyb pod myšou a pri posúvaní), odfotí celú stránku a podľa toho postaví, čo mu zadáš. Logo, písma, obrázky ani texty pôvodného webu nekopíruje.
+Skill pre AI agenta, ktorý z webu, čo sa ti páči, spraví súbor `design.md` a podľa neho potom stavia tvoje stránky. Agent web zmeria (písma, farby, veľkosti nadpisov, tlačidlá, rozmery a zaoblenie sekcií a dlaždíc, medzery medzi nimi, kde sú obrázky, pohyb pod myšou a pri posúvaní), odfotí celú stránku a všetko zapíše do jedného súboru. Ten si necháš v projekte a odkazuješ naň zakaždým, keď chceš stránku v tomto dizajne. Logo, písma, obrázky ani texty pôvodného webu nekopíruje.
 
 Funguje v nástrojoch **Claude Code**, **OpenAI Codex** a **Google Antigravity**.
 
@@ -39,19 +39,25 @@ Po inštalácii začni v nástroji novú konverzáciu, aby skill načítal.
 
 ## Použitie
 
-Otvor priečinok svojho projektu a napíš agentovi, čo chceš a v štýle ktorého webu. Začni vetou „Použi skill skopci-web.“: inak si agent môže skill nevybrať a postaví stránku len podľa toho, čo o webe vie z pamäti. Napríklad:
+Otvor priečinok svojho projektu. Každú správu začni vetou „Použi skill skopci-web.“: inak si agent môže skill nevybrať a postaví stránku len podľa toho, čo o webe vie z pamäti.
+
+**1. Raz: sprav si `design.md` z webu, ktorý sa ti páči.**
 
 ```text
-Použi skill skopci-web. Postav landing page pre moju kaviareň Pod Lipou v štýle webu https://www.apple.com. Otvorené máme denne 8 až 18, adresa Hlavná 1, Trnava. Ceny ani recenzie nevymýšľaj.
+Použi skill skopci-web. Sprav design.md z webu https://www.apple.com.
 ```
 
-Agent:
-1. zmeria web a uloží do priečinka `skopci/<web>/` namerané hodnoty a snímky celej stránky,
-2. pozrie si snímky,
-3. postaví stránku,
-4. povie ti, čo z webu použil a čo odhadol sám.
+Agent web zmeria, prezrie si snímky a v priečinku projektu vytvorí `design.md`: farby, písma, veľkosti, vzory sekcií a dlaždíc, pohyb a čo z webu nekopírovať. Pri každej hodnote vidno, či je nameraná, vyčítaná zo snímky alebo odhadnutá. Namerané podklady uloží do priečinka `skopci/`, ten potom môžeš zmazať.
 
-Obsah stránky (názvy, ceny, termíny, recenzie) daj agentovi ty. Čo nedostane, nechá v hranatých zátvorkách, napríklad `[cena]`.
+**2. Zakaždým, keď chceš stránku v tomto dizajne:**
+
+```text
+Použi skill skopci-web. Postav landing page pre moju kaviareň Pod Lipou podľa design.md. Otvorené máme denne 8 až 18, adresa Hlavná 1, Trnava. Ceny ani recenzie nevymýšľaj.
+```
+
+Agent stavia len podľa `design.md`. Obsah stránky (názvy, ceny, termíny, recenzie) daj agentovi ty. Čo nedostane, nechá v hranatých zátvorkách, napríklad `[cena]`.
+
+`design.md` je obyčajný textový súbor. Môžeš ho otvoriť, prečítať a upraviť, napríklad vymeniť farbu tlačidla za svoju.
 
 ## Čo skill nevie
 
@@ -74,7 +80,7 @@ Ak máš len chat (claude.ai, ChatGPT), sprav to ručne:
 2. Otvor konzolu: Mac Cmd + Option + J, Windows Ctrl + Shift + J.
 3. Skopíruj celý obsah súboru [`skills/skopci-web/scripts/meraj-styl.js`](skills/skopci-web/scripts/meraj-styl.js), vlož ho do konzoly a stlač Enter. Ak Chrome vloženie nedovolí, napíš `allow pasting`, stlač Enter a vlož ho znova. Ak sa hodnoty neskopírujú do schránky, napíš `copy(__styleTokens)` a stlač Enter.
 4. Sprav snímku celej stránky: v konzole stlač Cmd + Shift + P (Windows Ctrl + Shift + P), napíš `full size` a vyber **Capture full size screenshot**.
-5. V chate napíš, čo chceš postaviť, vlož namerané hodnoty a pripoj snímku.
+5. V chate pripoj súbor [`design-template.md`](skills/skopci-web/design-template.md) a snímku, vlož namerané hodnoty a napíš: „Sprav z toho design.md podľa šablóny.“ Hotový `design.md` si ulož a ďalej ho používaj ako v bode 2 vyššie.
 
 Tento postup je pomalší a nie je otestovaný tak ako skill.
 
