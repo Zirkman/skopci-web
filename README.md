@@ -20,29 +20,29 @@ Otvor svoj nástroj, skopíruj text z poľa pre svoj nástroj, vlož ho ako spr�
 **Claude Code**
 
 ```text
-Nainštaluj mi skill skopci-web z https://github.com/Zirkman/skopci-web. Stiahni repo (git clone --depth 1) do dočasného priečinka, skopíruj z neho priečinok skills/skopci-web do ~/.claude/skills/skopci-web (ak tam už je, nahraď ho), v ňom spusti npm install a over, že príkaz node ~/.claude/skills/skopci-web/scripts/skopci.mjs bez argumentu vypíše návod na použitie. Dočasný priečinok potom zmaž a povedz mi, či sa to podarilo.
+Nainštaluj mi skill skopci-web z https://github.com/Zirkman/skopci-web. Stiahni repo (git clone --depth 1) do dočasného priečinka, skopíruj z neho priečinok skills/skopci-web do ~/.claude/skills/skopci-web (ak tam už je, nahraď ho), v ňom spusti npm install a over, že príkaz node ~/.claude/skills/skopci-web/scripts/skopci.mjs bez argumentu vypíše riadok s textom Usage. Dočasný priečinok potom zmaž a povedz mi, či sa to podarilo.
 ```
 
 **OpenAI Codex**
 
 ```text
-Nainštaluj mi skill skopci-web z https://github.com/Zirkman/skopci-web. Stiahni repo (git clone --depth 1) do dočasného priečinka, skopíruj z neho priečinok skills/skopci-web do ~/.agents/skills/skopci-web (ak tam už je, nahraď ho), v ňom spusti npm install a over, že príkaz node ~/.agents/skills/skopci-web/scripts/skopci.mjs bez argumentu vypíše návod na použitie. Dočasný priečinok potom zmaž a povedz mi, či sa to podarilo.
+Nainštaluj mi skill skopci-web z https://github.com/Zirkman/skopci-web. Stiahni repo (git clone --depth 1) do dočasného priečinka, skopíruj z neho priečinok skills/skopci-web do ~/.agents/skills/skopci-web (ak tam už je, nahraď ho), v ňom spusti npm install a over, že príkaz node ~/.agents/skills/skopci-web/scripts/skopci.mjs bez argumentu vypíše riadok s textom Usage. Dočasný priečinok potom zmaž a povedz mi, či sa to podarilo.
 ```
 
 **Google Antigravity**
 
 ```text
-Nainštaluj mi skill skopci-web z https://github.com/Zirkman/skopci-web. Stiahni repo (git clone --depth 1) do dočasného priečinka, skopíruj z neho priečinok skills/skopci-web do ~/.gemini/config/skills/skopci-web (ak tam už je, nahraď ho), v ňom spusti npm install a over, že príkaz node ~/.gemini/config/skills/skopci-web/scripts/skopci.mjs bez argumentu vypíše návod na použitie. Dočasný priečinok potom zmaž a povedz mi, či sa to podarilo.
+Nainštaluj mi skill skopci-web z https://github.com/Zirkman/skopci-web. Stiahni repo (git clone --depth 1) do dočasného priečinka, skopíruj z neho priečinok skills/skopci-web do ~/.gemini/config/skills/skopci-web (ak tam už je, nahraď ho), v ňom spusti npm install a over, že príkaz node ~/.gemini/config/skills/skopci-web/scripts/skopci.mjs bez argumentu vypíše riadok s textom Usage. Dočasný priečinok potom zmaž a povedz mi, či sa to podarilo.
 ```
 
 Po inštalácii začni v nástroji novú konverzáciu, aby skill načítal.
 
 ## Použitie
 
-Otvor priečinok svojho projektu a napíš agentovi, čo chceš a v štýle ktorého webu. Napríklad:
+Otvor priečinok svojho projektu a napíš agentovi, čo chceš a v štýle ktorého webu. Začni vetou „Použi skill skopci-web.“: inak si agent môže skill nevybrať a postaví stránku len podľa toho, čo o webe vie z pamäti. Napríklad:
 
 ```text
-Postav landing page pre moju kaviareň Pod Lipou v štýle webu https://www.apple.com. Otvorené máme denne 8 až 18, adresa Hlavná 1, Trnava. Ceny ani recenzie nevymýšľaj.
+Použi skill skopci-web. Postav landing page pre moju kaviareň Pod Lipou v štýle webu https://www.apple.com. Otvorené máme denne 8 až 18, adresa Hlavná 1, Trnava. Ceny ani recenzie nevymýšľaj.
 ```
 
 Agent:

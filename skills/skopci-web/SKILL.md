@@ -34,6 +34,7 @@ Answer the user in their language (Slovak if they write Slovak).
    - `snimka-390-cela.png`: the whole page on a phone.
 
    If it fails, read the error line, which says what to do:
+   - "Chrome is installed but could not start": your sandbox blocks the browser (Codex does). Run the same command again outside the sandbox, asking the user to approve it.
    - "No browser found": run `npx playwright-core install chromium` in the skill folder and measure again.
    - "The page did not load": check the address with the user.
    - "returned nothing": the site blocks scripts; tell the user and suggest another site.

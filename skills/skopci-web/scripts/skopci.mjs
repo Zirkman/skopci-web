@@ -41,9 +41,20 @@ async function launch() {
     try {
       return await chromium.launch({ headless: true });
     } catch {
+      const said = String(chromeError.message).split('\n')[0];
+      // An installed Chrome that dies at start is almost always an agent sandbox (Codex blocks it),
+      // not a missing browser: "No browser found" there sends the user to reinstall Chrome for nothing.
+      if (/has been closed|sandbox|Operation not permitted/i.test(said)) {
+        fail(
+          'Chrome is installed but could not start. If an agent runs this inside a sandbox (Codex does),\n' +
+            'run the same command outside the sandbox: the agent asks you to approve it.\n' +
+            `(Chrome said: ${said})`,
+          4,
+        );
+      }
       fail(
         'No browser found. Install Google Chrome, or run once: npx playwright-core install chromium\n' +
-          `(Chrome said: ${String(chromeError.message).split('\n')[0]})`,
+          `(Chrome said: ${said})`,
         4,
       );
     }
