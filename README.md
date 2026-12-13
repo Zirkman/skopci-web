@@ -1,8 +1,10 @@
 # skopci-web
 
-Skill pre AI agenta, ktorý z webu, čo sa ti páči, spraví súbor `design.md` a podľa neho potom stavia tvoje stránky. Agent web zmeria (písma, farby, veľkosti nadpisov, tlačidlá, rozmery a zaoblenie sekcií a dlaždíc, medzery medzi nimi, kde sú obrázky, pohyb pod myšou a pri posúvaní), odfotí celú stránku a všetko zapíše do jedného súboru. Ten si necháš v projekte a odkazuješ naň zakaždým, keď chceš stránku v tomto dizajne. Logo, písma, obrázky ani texty pôvodného webu nekopíruje.
+Skill pre AI agenta, ktorý zo súčasného webu tvojej firmy spraví súbor `design.md`: dizajnový manuál, podľa ktorého potom agent stavia nové stránky, landing pages či podstránky tak, aby ladili s tým, čo už máš. Agent web zmeria (písma, farby, veľkosti nadpisov, tlačidlá, rozmery a zaoblenie sekcií a dlaždíc, medzery medzi nimi, kde sú obrázky, pohyb pod myšou a pri posúvaní), odfotí celú stránku a všetko zapíše do jedného súboru. Ten si necháš v projekte a odkazuješ naň pri každej ďalšej stránke.
 
-Funguje v nástrojoch **Claude Code**, **OpenAI Codex** a **Google Antigravity**. Vie aj prevziať z cudzieho webu len jednu časť, napríklad pohyb tlačidiel a kartičiek, do tvojho existujúceho webu a zvyšok dizajnu nechať.
+Druhé použitie: keď sa ti na inom webe páči nejaký prvok, napríklad ako sa hýbu kartičky, agent ho prevezme do tvojho webu v tvojich farbách a zvyšok dizajnu nechá.
+
+Funguje v nástrojoch **Claude Code**, **OpenAI Codex** a **Google Antigravity**.
 
 ## Čo potrebuješ
 
@@ -41,31 +43,33 @@ Po inštalácii začni v nástroji novú konverzáciu, aby skill načítal.
 
 Otvor priečinok svojho projektu a napíš agentovi po svojom, čo chceš. Agent si skill vyberie sám. Keby ho predsa nevybral a začal stavať len podľa toho, čo o webe vie z pamäti, napíš mu: „Použi skill skopci-web.“
 
-**1. Raz: sprav si `design.md` z webu, ktorý sa ti páči.**
+**1. Raz: sprav si `design.md` zo svojho webu.**
 
 ```text
-skopči web https://www.apple.com
+skopči web https://www.vasafirma.sk
 ```
 
-Agent web zmeria, prezrie si snímky a v priečinku projektu vytvorí `design.md`: farby, písma, veľkosti, vzory sekcií a dlaždíc, pohyb a čo z webu nekopírovať. Pri každej hodnote vidno, či je nameraná, vyčítaná zo snímky alebo odhadnutá. Namerané podklady uloží do priečinka `skopci/`, ten potom môžeš zmazať.
+Agent web zmeria, prezrie si snímky a v priečinku projektu vytvorí `design.md`: farby, písma, veľkosti, vzory sekcií a dlaždíc, tlačidlá a pohyb. Pri každej hodnote vidno, či je nameraná, vyčítaná zo snímky alebo odhadnutá. Namerané podklady uloží do priečinka `skopci/`, ten potom môžeš zmazať.
 
-**2. Zakaždým, keď chceš stránku v tomto dizajne:**
+**2. Zakaždým, keď potrebuješ novú stránku:**
 
 ```text
-Postav landing page pre moju kaviareň Pod Lipou podľa design.md. Otvorené máme denne 8 až 18, adresa Hlavná 1, Trnava. Ceny ani recenzie nevymýšľaj.
+Postav landing page pre nový produkt podľa design.md. Produkt: [názov], pre koho: [komu je určený], hlavné tlačidlo vedie na [adresa]. Ceny ani recenzie nevymýšľaj.
 ```
 
-Agent stavia len podľa `design.md`. Obsah stránky (názvy, ceny, termíny, recenzie) daj agentovi ty. Čo nedostane, nechá v hranatých zátvorkách, napríklad `[cena]`.
+Agent stavia len podľa `design.md`, takže nová stránka vyzerá ako zvyšok webu. Obsah (názvy, ceny, termíny, recenzie) daj agentovi ty. Čo nedostane, nechá v hranatých zátvorkách, napríklad `[cena]`.
 
-`design.md` je obyčajný textový súbor. Môžeš ho otvoriť, prečítať a upraviť, napríklad vymeniť farbu tlačidla za svoju.
+`design.md` je obyčajný textový súbor. Môžeš ho otvoriť, prečítať a upraviť. Keď sa dizajn webu zmení, sprav ho znova.
 
-**3. Keď už máš vlastný web a chceš z iného webu len jednu časť:**
+**3. Inšpirácia z iného webu: len jedna časť do tvojho dizajnu.**
 
 ```text
-Pridaj do môjho webu pohyb tlačidiel a kartičiek ako má https://stripe.com. Farby a písmo nechaj moje.
+Pridaj do môjho webu pohyb kartičiek a tlačidiel ako má https://stripe.com. Farby a písmo nechaj moje.
 ```
 
-Agent zmeria cudzí web do samostatného súboru (napríklad `design-stripe.com.md`), tvoj `design.md` neprepíše. Prevezme správanie (ako rýchlo a akým spôsobom sa veci hýbu), nie cudzie farby: tlačidlo stmavne tvojou farbou. Tvoj web zmeria pred zmenou a po nej a overí, že farby, písmo a rozloženie ostali rovnaké. Nový pohyb dopíše do tvojho `design.md`.
+Agent zmeria druhý web do samostatného súboru (napríklad `design-stripe.com.md`), tvoj `design.md` neprepíše. Prevezme správanie (ako rýchlo a akým spôsobom sa veci hýbu), nie cudzie farby: tlačidlo stmavne tvojou farbou. Tvoj web zmeria pred zmenou a po nej a overí, že farby, písmo a rozloženie ostali rovnaké. Nový prvok dopíše do tvojho `design.md`.
+
+Z cudzieho webu sa preberá len štýl: veľkosti, rozostupy, pohyb. Logo, písma, obrázky a texty patria jeho vlastníkovi. Skill ich nekopíruje a ty ich do svojho webu tiež nedávaj.
 
 ## Čo skill nevie
 
@@ -73,15 +77,11 @@ Agent zmeria cudzí web do samostatného súboru (napríklad `design-stripe.com.
 
 - Meria jednu stránku na jednej šírke obrazovky. Iné stránky toho istého webu môžu vyzerať inak.
 - Pohyb zmeria na počítači, nie na mobile: čo robia tlačidlá a dlaždice pod myšou, čo sa objaví pri posúvaní a čo beží samo. Videá webu nepoužije, na ich miesto agent rozhýbe vlastnú kresbu.
-- Niektoré weby skripty blokujú. Agent ti to povie, vyber iný web.
+- Niektoré weby skripty blokujú. Agent ti to povie.
 
 ## Čo skript robí na tvojom počítači
 
 Otvorí zadaný web v Google Chrome bez okna, zavrie lištu so súhlasom s cookies alebo výberom krajiny, prejde stránku, prečíta z nej štýl a uloží snímky do priečinka tvojho projektu. Nič nikam neposiela. Pri inštalácii stiahne jednu knižnicu, ktorá ovláda Chrome (`playwright-core`).
-
-## Štýl áno, značka nie
-
-Farby, veľkosti a rozostupy sú inšpirácia. Logo, písma, obrázky a texty patria vlastníkovi webu. Skill ich preto nekopíruje a ty ich do svojho projektu tiež nedávaj.
 
 ## Bez agenta, len s chatom
 

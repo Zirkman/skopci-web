@@ -313,6 +313,20 @@ function formatLayout(label, layout, visuals) {
   ].join('\n');
 }
 
+// The whole page in one picture. A site that hides sections again when they leave the screen
+// (aiprakticky.sk) comes out with empty gaps in a normal full-page screenshot. So the window is
+// made as tall as the page first: every section is on screen at once and gets revealed.
+async function fullShot(page, width, height, path) {
+  const docH = await page.evaluate(() => document.documentElement.scrollHeight);
+  const tall = Math.min(docH, 16000);
+  await page.setViewportSize({ width, height: tall });
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  await page.waitForTimeout(1500);
+  const shot = await page.screenshot({ path, fullPage: docH > tall });
+  await page.setViewportSize({ width, height });
+  return shot;
+}
+
 mkdirSync(outDir, { recursive: true });
 const browser = await launch();
 try {
@@ -334,13 +348,13 @@ try {
     '',
   ].join('\n');
   await desktop.page.screenshot({ path: join(outDir, 'snimka-1440-vrch.png') });
-  const shot1440 = await desktop.page.screenshot({ path: join(outDir, 'snimka-1440-cela.png'), fullPage: true });
+  const shot1440 = await fullShot(desktop.page, 1440, 900, join(outDir, 'snimka-1440-cela.png'));
   const layoutDesktop = formatLayout('1440', layout1440, await measureVisuals(desktop.page, layout1440, shot1440));
   await desktop.context.close();
 
   const mobile = await open(browser, 390, 844, true);
   const layout390 = await measureLayout(mobile.page, '390');
-  const shot390 = await mobile.page.screenshot({ path: join(outDir, 'snimka-390-cela.png'), fullPage: true });
+  const shot390 = await fullShot(mobile.page, 390, 844, join(outDir, 'snimka-390-cela.png'));
   const layoutMobile = formatLayout('390', layout390, await measureVisuals(mobile.page, layout390, shot390));
   await mobile.context.close();
 

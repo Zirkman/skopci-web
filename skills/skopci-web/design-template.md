@@ -1,9 +1,11 @@
 ---
 # design.md written by the skopci-web skill. Replace every <…>; delete a line the measurement does not support.
 # Every value says where it comes from: measured (from tokens.txt), observed (read off a screenshot), guessed.
-name: <Site name> style (unofficial)
+name: <Site name> style
 source: <url>, measured with skopci-web on <YYYY-MM-DD>, desktop 1440 px, phone 390 px
-unofficial: Not affiliated with <owner>. Logo, font files, images and texts belong to the site owner and are not part of this file.
+# Exactly one of the next two lines:
+owner: <company>              # the user's own site: their logo and fonts may be used (see Assets)
+unofficial: Not affiliated with <owner>. Logo, font files, images and texts belong to the site owner and are not part of this file.   # someone else's site
 
 colors:                     # measured hex; role = where the site uses it
   page:        "<#hex>"     # page background
@@ -63,7 +65,7 @@ motion:                     # from MOTION-1440; "none" where the site has none
 
 # <Site name> style
 
-Unofficial analysis of <url>. Use it to build new pages in this style; do not copy the site itself.
+<Own site: "Design of <url>, for building new pages that match it." Someone else's site: "Unofficial analysis of <url>. Use it to build new pages in this style; do not copy the site itself.">
 
 ## How to use this file
 
@@ -87,8 +89,9 @@ Build only from this file. Values in the frontmatter are measured unless marked 
 ## Motion
 <What moves by itself, what responds to the mouse, what appears on scroll, with the measured durations and easings. What to do with reduced motion. Do not add motion the site does not have.>
 
-## Do not copy
-Logo (use the new owner's name or logo), font files (font names only, with the fallback), images and videos, texts and slogans.
+## Assets (own site) or Do not copy (someone else's site)
+Own site: where the logo, favicon and font files are (URLs from the measurement), and which of them a new page may use.
+Someone else's site: do not copy the logo (use the new owner's name or logo), font files (font names only, with the fallback), images and videos, texts and slogans.
 
 ## Provenance
 - Measured: <which groups of values>
