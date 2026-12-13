@@ -270,14 +270,17 @@ async function measureVisuals(page, layout, shot) {
           const top = [...count.entries()].sort((a, c) => c[1] - a[1])[0][0].split(',');
           base = top.map((v) => (+v << 3) + 4);
         }
-        const rows = b.textRows || [];
+        // Only the block's copy (first text group) is skipped: text further down sits inside the
+        // picture (code in a mock window, captions) and is part of what fills the block.
+        const rows = b.text ? [b.text] : [];
         let n = 0;
         let minX = w, minY = h, maxX = -1, maxY = -1;
         for (let yy = 0; yy < h; yy += 2) {
           if (rows.some(([a, c]) => yy >= a - 8 && yy <= c + 8)) continue;
           for (let xx = 0; xx < w; xx += 2) {
             const i = (yy * w + xx) * 4;
-            if (Math.abs(px[i] - base[0]) + Math.abs(px[i + 1] - base[1]) + Math.abs(px[i + 2] - base[2]) < 48) continue;
+            // 24: a white card on #f5f5f7 differs by 30 and is a picture; 48 missed it.
+            if (Math.abs(px[i] - base[0]) + Math.abs(px[i + 1] - base[1]) + Math.abs(px[i + 2] - base[2]) < 24) continue;
             n++;
             if (xx < minX) minX = xx;
             if (xx > maxX) maxX = xx;

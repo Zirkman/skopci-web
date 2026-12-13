@@ -153,9 +153,12 @@ export async function measureMotion(page, before) {
       await page.hover(sel, { timeout: 2000 });
       await page.waitForTimeout(900);
       const b = await read();
+      // Opaque rgb() as #hex, like every other colour in tokens.txt, so values can be found there.
+      const hex = (v) => String(v).replace(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*1)?\)/g, (_, r, g, bl) =>
+        '#' + [r, g, bl].map((x) => (+x).toString(16).padStart(2, '0')).join(''));
       const changed = Object.keys(a)
         .filter((k) => k !== 'duration' && a[k] !== b[k])
-        .map((k) => `${k} ${a[k]} -> ${b[k]}`);
+        .map((k) => `${k} ${hex(a[k])} -> ${hex(b[k])}`);
       hover.push(`  ${t.role} ${t.what}: ${changed.length ? changed.join('; ') + ` (transition ${a.duration})` : 'no visible change'}`);
     } catch {
       hover.push(`  ${t.role} ${t.what}: could not hover`);
