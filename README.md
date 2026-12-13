@@ -1,6 +1,6 @@
 # skopci-web
 
-Skill pre AI agenta, ktorý postaví stránku v štýle iného webu. Agent web zmeria (písma, farby, veľkosti nadpisov, tlačidlá, pozadia sekcií), odfotí celú stránku a podľa toho postaví, čo mu zadáš. Logo, písma, obrázky ani texty pôvodného webu nekopíruje.
+Skill pre AI agenta, ktorý postaví stránku v štýle iného webu. Agent web zmeria (písma, farby, veľkosti nadpisov, tlačidlá, rozmery a zaoblenie sekcií a dlaždíc, medzery medzi nimi), odfotí celú stránku a podľa toho postaví, čo mu zadáš. Logo, písma, obrázky ani texty pôvodného webu nekopíruje.
 
 Funguje v nástrojoch **Claude Code**, **OpenAI Codex** a **Google Antigravity**.
 

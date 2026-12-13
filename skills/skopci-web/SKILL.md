@@ -11,7 +11,7 @@ Answer the user in their language (Slovak if they write Slovak).
 
 ## Facts you cannot derive (getting these wrong breaks the result silently)
 
-- **The screenshots carry the layout, the tokens carry the values.** `tokens.txt` has exact fonts, colours, sizes and buttons, but nothing about composition. Built from tokens alone, the page gets the right colours in the wrong layout (full-width stripes where the site has tiles with product photos). Read the full-page screenshots and copy the composition: section types, tile grid, alignment, how much space, where images sit.
+- **The screenshots carry the composition, `tokens.txt` carries the numbers.** `tokens.txt` has fonts, colours, sizes and buttons, and in its `LAYOUT-1440` and `LAYOUT-390` lines the geometry of every coloured block (section or tile): position, width, height, corner radius, background, how far its heading starts from its top, and a summary of the gaps and outer margins. Built from tokens alone, the page gets the right colours in the wrong layout (full-width stripes where the site has tiles with product photos); built from memory, it gets the wrong geometry (an agent drew 28 px rounded tiles where apple.com has square tiles 12 px apart). Copy the composition from the screenshots (what kind of section, alignment, where images sit) and take radius, gaps, margins, heights and heading offsets from the `LAYOUT` lines. A radius of `0px` there means square corners: do not round them.
 - **A measured colour can differ from what is visible.** A site can paint a second layer over a heading (gradient, blend). stripe.com measures its main heading as green `#81b81a` while it looks dark blue. When `tokens.txt` and the screenshot disagree, use what the screenshot shows and tell the user.
 - **An overlay left open is measured as the site.** A cookie bar or a country picker has its own buttons and colours. The script closes the common ones and lists them under `CLOSED-OVERLAYS`. If a screenshot still shows a bar or a dialog over the site, treat the buttons and colours from it as not the site's.
 - **The script measures one page at one width.** Other pages of the site can differ. Motion is only detected (animation names, libraries under `EFFECTS`), not measured: if you add motion, it is your choice, say so.
@@ -28,7 +28,7 @@ Answer the user in their language (Slovak if they write Slovak).
 3. **Measure the website.** From the user's project folder run:
    `node <skill-folder>/scripts/skopci.mjs <url>`
    It opens the site in Google Chrome without a window, closes cookie and country bars, scrolls through the page and writes to `skopci/<site>/`:
-   - `tokens.txt`: fonts, colours, heading and text sizes, buttons, section backgrounds, max width, effects;
+   - `tokens.txt`: fonts, colours, heading and text sizes, buttons, section backgrounds, max width, effects, and the geometry of sections and tiles on desktop and phone (`LAYOUT-1440`, `LAYOUT-390`);
    - `snimka-1440-vrch.png`: the first screen on a desktop;
    - `snimka-1440-cela.png`: the whole page on a desktop;
    - `snimka-390-cela.png`: the whole page on a phone.
@@ -43,7 +43,7 @@ Answer the user in their language (Slovak if they write Slovak).
 4. **Look before you build.** Open all three screenshots and read `tokens.txt`. Write down for yourself: the background of each section in order, how sections are laid out (centred, tiles, two columns, full-bleed image), the button shapes, the type scale, and what the site shows where your task has no images.
 
 5. **Build the task in that style.**
-   - Put the measured values into CSS custom properties in `:root` (colours, fonts, sizes, radii, spacing) and use only those properties in the page.
+   - Put the measured values into CSS custom properties in `:root` (colours, fonts, sizes, radii, gaps, margins, block heights) and use only those properties in the page. Geometry comes from the `LAYOUT` lines, for the phone from `LAYOUT-390`.
    - Copy the composition from the screenshots, not only the colours.
    - Where the site shows product photos, draw something that fits the user's topic with HTML and CSS (a mock window, a terminal, shapes) or leave a placeholder the user can replace. Never use the site's images.
    - Font: write the site's font name in `font-family` and end with a system fallback (`system-ui, sans-serif`). Never download or link the site's font files.
@@ -51,6 +51,7 @@ Answer the user in their language (Slovak if they write Slovak).
    - No requests to the website or other servers unless the user asked for them.
 
 6. **Check your result before you report:**
+   - [ ] Corner radius, gaps and outer margins of your sections and tiles match the `LAYOUT` lines.
    - [ ] On a 390 px wide screen the page does not scroll sideways.
    - [ ] Every `font-family` ends with a generic family.
    - [ ] Text has at least 4.5 : 1 contrast against its background (3 : 1 for large headings).
