@@ -1,6 +1,6 @@
 ---
 name: skopci-web
-description: Turn an existing website's look into a reusable design.md, and build pages in that style. Measures the site's fonts, colours, type, buttons, the geometry of its sections and tiles, where its pictures sit and how it moves (headless Chrome), writes one design.md the user keeps in the project, then builds pages from that file without copying the site's logo, fonts, images or text. Use when the user says "sprav design.md z webu X", "skopči štýl webu", "postav to v štýle webu X", "postav to podľa design.md", "nech to vyzerá ako apple.com", "make a design.md from <url>", "build it in the style of <url>", or gives a URL as the style reference for a page.
+description: Turn an existing website's look into a reusable design.md, build pages in that style, or take one part of it (motion, buttons, layout) into an existing site without changing the rest. Measures the site's fonts, colours, type, buttons, the geometry of its sections and tiles, where its pictures sit and how it moves (headless Chrome), writes one design.md the user keeps in the project, then builds pages from that file without copying the site's logo, fonts, images or text. Use when the user says "sprav design.md z webu X", "skopči štýl webu", "postav to v štýle webu X", "postav to podľa design.md", "nech to vyzerá ako apple.com", "make a design.md from <url>", "build it in the style of <url>", "pridaj do môjho webu animácie ako má X", "sprav tlačidlá ako na X", or gives a URL as the style reference for a page.
 ---
 
 # skopci-web: a website's look as a reusable design.md
@@ -10,7 +10,9 @@ Two jobs, often one after the other:
 - **A. Make `design.md` from a website.** Measure the site, read the screenshots, write one file the user keeps in the project.
 - **B. Build in the style of `design.md`.** Read the file and build what the user asks (a landing page, a page of their app). Use only the file, not the measurements or screenshots: that is what proves the file is enough the next time.
 
-The user asks for A ("sprav design.md z apple.com"), for B ("postav cenník podľa design.md"), or for both ("postav landing page v štýle apple.com"): then do A, tell the user where `design.md` is, and do B from it. If a `design.md` already exists in the project and the user names no website, do B.
+- **C. Take one part of another website into an existing site.** Only motion, only buttons, only the layout of sections; the rest of the user's design stays.
+
+The user asks for A ("sprav design.md z apple.com"), for B ("postav cenník podľa design.md"), or for both ("postav landing page v štýle apple.com"): then do A, tell the user where `design.md` is, and do B from it. If a `design.md` already exists in the project and the user names no website, do B. If the user has a site and wants one part of another website in it ("pridaj do môjho webu animácie ako má stripe.com"), do C.
 
 Answer the user in their language (Slovak if they write Slovak).
 
@@ -76,3 +78,27 @@ Check before you report:
 - [ ] No logo, font file, image or text from the original site; no price, date, number or testimonial the user did not give.
 
 Report in a few lines: where the page is, which patterns from `design.md` you used, what you drew or wrote yourself.
+
+## C. Take one part of another website into an existing site
+
+The user has a site with its own design and wants one part from another website: "pridaj do môjho webu pohyb kariet ako má stripe.com", "sprav tlačidlá ako na apple.com", "rozlož sekcie ako má X". Everything else stays theirs.
+
+### Facts you cannot derive
+
+- **Transfer the behaviour, not the other site's values.** Durations, easings, distances in px and the kind of change (darkens, lifts, content slides 5 px, a border is revealed) carry over. Colours, fonts, radii and sizes do not: compute them from the user's own design. stripe.com darkens its button from `#533afd` to `#4032c8` in 0.24 s; on a teal site the button darkens its own teal by a similar step (`color-mix(in oklab, var(--primary) 82%, black)`) in 0.24 s, it does not turn purple.
+- **The user's `design.md` is not overwritten.** The other site goes to `design-<site>.md` (job A with that file name). The user's own `design.md` stays the source of their colours and type.
+- **Map by role.** Their card to your card, their primary button to yours, their menu link to yours. If the user's site has no element of that role, say so; do not add one.
+- **Edit the source, not the output.** In a site with a build step (11ty, Astro, Hugo, Next…), change the source CSS or templates, never the built folder (`_site`, `dist`, `public` when it is generated).
+- **Motion on stripe.com lives inside the card.** The card keeps its own styles; its content moves. `MOTION-1440` lists the changes "inside N element(s)" with their own durations: copy that structure, not just the outer element.
+
+### Procedure
+
+1. **Measure the other site and write `design-<site>.md`** (steps A1 to A5, file name `design-<site>.md`).
+2. **Read the user's design**: their `design.md` if there is one, otherwise their CSS custom properties.
+3. **Measure the user's site before the change.** Serve it locally (for a static folder: `python3 -m http.server 8080` in it) and run `node <skill-folder>/scripts/skopci.mjs http://localhost:8080/ skopci/pred`.
+4. **Change only the named part**, mapped by role, with the user's own values. Wrap new motion in `@media (prefers-reduced-motion: no-preference)`.
+5. **Measure again** into `skopci/po` and compare the two `tokens.txt` files:
+   - [ ] The `STYLE TOKENS` and `LAYOUT` sections are the same (apart from the date line). If they differ, you changed more than was asked: undo it.
+   - [ ] The part you changed shows the new behaviour (for motion: `MOTION-1440` hover lines now list the transferred changes with the other site's durations and easings).
+6. **Write it down.** Add the change to the user's `design.md` (for motion: its Motion section), with a note "adapted from <site>, measured <date>", so the next page gets it too.
+7. **Report**: what changed, in which files, what you mapped to what, the before and after hover lines, and what you could not transfer (no element of that role, motion that is a canvas or video).

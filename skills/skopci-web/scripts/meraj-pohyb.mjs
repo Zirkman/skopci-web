@@ -53,7 +53,7 @@ export async function measureMotion(page, before) {
           found.push({
             what: describe(el),
             from: `opacity ${b.opacity}${b.transform !== 'none' ? `, transform ${b.transform}` : ''}${b.clip !== 'none' ? `, clip-path ${b.clip}` : ''}`,
-            to: `opacity ${v.opacity}${v.transform !== 'none' ? `, transform ${v.transform}` : ''}`,
+            to: `opacity ${v.opacity}${v.transform !== 'none' ? `, transform ${v.transform}` : ''}${b.clip !== 'none' ? `, clip-path ${v.clip}` : ''}`,
             how: s.transitionDuration !== '0s' ? `transition ${s.transitionProperty} ${s.transitionDuration} ${s.transitionTimingFunction}` : s.animationName !== 'none' ? `animation ${s.animationName} ${s.animationDuration} ${s.animationTimingFunction}` : 'script (no CSS transition on the element)',
           });
         }
@@ -141,12 +141,23 @@ export async function measureMotion(page, before) {
       // Bring it into view and let any reveal finish first, or the reveal is reported as hover.
       await page.$eval(sel, (el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
       await page.waitForTimeout(1200);
+      // The element itself and everything inside it: a card often keeps its own styles and moves
+      // its content instead (stripe.com cards slide their content and reveal a border, 0.8s).
       const read = () => page.$eval(sel, (el, props) => {
         const s = getComputedStyle(el);
-        const inner = el.querySelector('img, picture, svg');
         const out = Object.fromEntries(props.map((p) => [p, s[p]]));
         out.duration = `${s.transitionDuration} ${s.transitionTimingFunction}`;
-        if (inner) out.innerTransform = getComputedStyle(inner).transform;
+        const inside = {};
+        [...el.querySelectorAll('*')].slice(0, 400).forEach((c, i) => {
+          const cs = getComputedStyle(c);
+          inside[i] = {
+            what: window.__skopciDescribe(c),
+            state: ['transform', 'opacity', 'clipPath', 'color', 'backgroundColor', 'boxShadow', 'filter', 'borderColor'].map((p) => cs[p]).join(' | '),
+            props: { transform: cs.transform, opacity: cs.opacity, clipPath: cs.clipPath, color: cs.color, backgroundColor: cs.backgroundColor, boxShadow: cs.boxShadow, filter: cs.filter, borderColor: cs.borderColor },
+            how: cs.transitionDuration !== '0s' ? `${cs.transitionDuration} ${cs.transitionTimingFunction}` : cs.animationName !== 'none' ? `animation ${cs.animationName} ${cs.animationDuration}` : '0s',
+          };
+        });
+        out.inside = inside;
         return out;
       }, props);
       const a = await read();
@@ -157,8 +168,23 @@ export async function measureMotion(page, before) {
       const hex = (v) => String(v).replace(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*1)?\)/g, (_, r, g, bl) =>
         '#' + [r, g, bl].map((x) => (+x).toString(16).padStart(2, '0')).join(''));
       const changed = Object.keys(a)
-        .filter((k) => k !== 'duration' && a[k] !== b[k])
+        .filter((k) => k !== 'duration' && k !== 'inside' && a[k] !== b[k])
         .map((k) => `${k} ${hex(a[k])} -> ${hex(b[k])}`);
+      const insideChanged = Object.keys(a.inside)
+        .filter((i) => b.inside[i] && a.inside[i].state !== b.inside[i].state)
+        .map((i) => {
+          const pa = a.inside[i].props;
+          const pb = b.inside[i].props;
+          const keys = Object.keys(pa).filter((k) => pa[k] !== pb[k]);
+          // A child that only inherits the parent's new text colour, with no transition of its own, is noise.
+          if (a.inside[i].how === '0s' && keys.every((k) => k === 'color' || k === 'borderColor')) return null;
+          const diff = keys.map((k) => `${k} ${hex(pa[k])} -> ${hex(pb[k])}`);
+          return `${a.inside[i].what}: ${diff.join('; ')} (${a.inside[i].how})`;
+        })
+        .filter(Boolean);
+      if (insideChanged.length) {
+        changed.push(`inside ${insideChanged.length} element(s): ${insideChanged.slice(0, 4).join(' || ')}`);
+      }
       hover.push(`  ${t.role} ${t.what}: ${changed.length ? changed.join('; ') + ` (transition ${a.duration})` : 'no visible change'}`);
     } catch {
       hover.push(`  ${t.role} ${t.what}: could not hover`);
